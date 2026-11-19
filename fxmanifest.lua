@@ -1,4 +1,4 @@
-server_script '@ElectronAC/src/include/server.lua'
+shared_script '@ElectronAC/src/include/shared.lua'
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
