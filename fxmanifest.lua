@@ -1,3 +1,4 @@
+shared_script '@sa_logger/shared/consumer.lua'
 shared_script '@ElectronAC/src/include/shared.lua'
 fx_version 'cerulean'
 game 'gta5'
@@ -35,3 +36,5 @@ files {
 escrow_ignore {
   'config.lua',
 }
+
+dependency 'sa_logger'

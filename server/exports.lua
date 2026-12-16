@@ -57,10 +57,10 @@ local function refuse(reason, fmt, ...)
     if not reported[message] and reportedCount < REPORT_CAP then
         reported[message] = true
         reportedCount = reportedCount + 1
-        print(('[tickwatch] export rejected: %s'):format(message))
+        SALogger.Write('warn', ('[tickwatch] export rejected: %s'):format(message))
 
         if reportedCount == REPORT_CAP then
-            print('[tickwatch] further export errors will be counted but not printed')
+            SALogger.Write('error', '[tickwatch] further export errors will be counted but not printed')
         end
     end
 
@@ -291,7 +291,7 @@ function Exports.refuseToStart()
     if pendingCount > 0 then
         local names = {}
         for i = 1, pendingCount do names[i] = tostring(pending[i].name) end
-        print(('[tickwatch] not serving, so %d metric(s) declared by other resources were dropped: %s')
+        SALogger.Write('warn', ('[tickwatch] not serving, so %d metric(s) declared by other resources were dropped: %s')
             :format(pendingCount, table.concat(names, ', ')))
     end
 

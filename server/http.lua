@@ -267,7 +267,7 @@ function Http.handler(registry, config, collectors)
         if not ok then
             -- A handler that raises leaves the request hanging until the client
             -- times out, and prints nothing.
-            print(('[tickwatch] handler error: %s'):format(tostring(err)))
+            SALogger.Write('error', ('[tickwatch] handler error: %s'):format(tostring(err)))
             sendText(res, 500, 'internal error\n')
         end
     end
@@ -288,7 +288,7 @@ function Http.start(registry, config, collectors)
             if not ok then
                 -- Unlike a collector, this loop never retires: a dead one defers
                 -- every scrape forever. A noisy one is the lesser failure.
-                print(('[tickwatch] render failed: %s'):format(tostring(err)))
+                SALogger.Write('error', ('[tickwatch] render failed: %s'):format(tostring(err)))
             end
         end
     end)

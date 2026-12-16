@@ -445,11 +445,11 @@ local function runScheduled(name, fn, registry, intervalMs)
                 failures = 0
             else
                 failures = failures + 1
-                print(('[tickwatch] %s collector failed (%d/%d): %s')
+                SALogger.Write('error', ('[tickwatch] %s collector failed (%d/%d): %s')
                     :format(name, failures, MAX_CONSECUTIVE_FAILURES, tostring(err)))
 
                 if failures >= MAX_CONSECUTIVE_FAILURES then
-                    print(('[tickwatch] %s collector retired after %d consecutive failures; its metrics are now stale')
+                    SALogger.Write('error', ('[tickwatch] %s collector retired after %d consecutive failures; its metrics are now stale')
                         :format(name, failures))
                     return
                 end

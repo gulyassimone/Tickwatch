@@ -22,7 +22,7 @@ local INFO_RETRY_MS = 2000
 local INFO_TIMEOUT_MS = 5000
 
 local function say(fmt, ...)
-    print(('%s ' .. fmt):format(BANNER, ...))
+    SALogger.Write('info', ('%s ' .. fmt):format(BANNER, ...))
 end
 
 --------------------------------------------------------------------------------
