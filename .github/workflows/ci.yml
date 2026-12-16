@@ -1,0 +1,12 @@
+name: Tickwatch CI
+'on':
+  pull_request: null
+  workflow_dispatch: null
+  workflow_call: null
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-ci.yml@470df776001d0de2ea36200d0cb9a3a9d6497d46
+    with:
+      resource-name: Tickwatch

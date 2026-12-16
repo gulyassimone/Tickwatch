@@ -30,3 +30,8 @@ server_scripts {
 files {
     'shared/timed.lua',
 }
+
+-- Keep configuration, translations and imported libraries readable after Asset Escrow.
+escrow_ignore {
+  'config.lua',
+}

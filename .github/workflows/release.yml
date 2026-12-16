@@ -1,0 +1,20 @@
+name: Tickwatch release
+'on':
+  push:
+    branches:
+    - main
+  workflow_dispatch: null
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  release:
+    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-release.yml@470df776001d0de2ea36200d0cb9a3a9d6497d46
+    needs: checks
+    with:
+      resource-name: Tickwatch
+      deploy-enabled: false
+      deploy: false
+      deploy-branch: main
+      package-mode: runtime
