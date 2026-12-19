@@ -14,7 +14,7 @@ jobs:
     needs: checks
     with:
       resource-name: Tickwatch
-      deploy-enabled: false
-      deploy: false
+      deploy-enabled: ${{ vars.ENABLE_CFX_DEPLOY == 'true' }}
+      deploy: ${{ vars.ENABLE_SERVER_DEPLOY == 'true' }}
       deploy-branch: main
       package-mode: runtime
