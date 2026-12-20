@@ -11,7 +11,7 @@ jobs:
     runs-on: ${{ fromJSON(vars.CFX_DEPLOY_RUNNERS) }}
     timeout-minutes: 15
     steps:
-    - name: Verify source release CI
+    - name: Verify source release
       id: source
       shell: bash
       env:
@@ -34,7 +34,7 @@ jobs:
         assert source['path'].split('@')[0] == '.github/workflows/release.yml'
         with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
             output.write('sha=' + source['head_sha'] + '\n')
-        print('Source release and mandatory CI: verified successful')
+        print('Source release: verified successful; inspect the source run for test mode')
         PY
     - uses: actions/download-artifact@v4
       with:
