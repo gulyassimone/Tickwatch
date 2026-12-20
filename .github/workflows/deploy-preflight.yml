@@ -1,0 +1,22 @@
+name: Private deployment preflight
+permissions:
+  contents: read
+concurrency:
+  group: Tickwatch-production
+  cancel-in-progress: false
+jobs:
+  preflight:
+    name: Verify game host SSH and writable deployment target
+    runs-on: ${{ fromJSON(vars.CFX_DEPLOY_RUNNERS || '["self-hosted","Linux","X64","cfx-private"]') }}
+    timeout-minutes: 5
+    steps:
+    - uses: gulyassimone/cfx-portal-upload/snapshot@0b2cef0ed3fcce1d7d2600cd9ebdcd23941c415e
+      with:
+        host: ${{ secrets.SERVER_HOST }}
+        user: ${{ secrets.SERVER_USER }}
+        ssh-key: ${{ secrets.SSH_KEY }}
+        host-fingerprint: ${{ secrets.SSH_HOST_FINGERPRINT }}
+        resource: Tickwatch
+        operation: preflight
+'on':
+  workflow_dispatch: null

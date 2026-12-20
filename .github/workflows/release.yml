@@ -3,18 +3,41 @@ name: Tickwatch release
   push:
     branches:
     - main
-  workflow_dispatch: null
+  workflow_dispatch:
+    inputs:
+      assetName:
+        description: CFX Portal asset name
+        type: string
+        default: Tickwatch
+      deploy:
+        description: Publish the verified processed archive through the restricted game host publisher
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   checks:
     uses: ./.github/workflows/ci.yml
   release:
-    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-release.yml@470df776001d0de2ea36200d0cb9a3a9d6497d46
+    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-release.yml@0b2cef0ed3fcce1d7d2600cd9ebdcd23941c415e
     needs: checks
     with:
       resource-name: Tickwatch
       deploy-enabled: ${{ vars.ENABLE_CFX_DEPLOY == 'true' }}
-      deploy: ${{ vars.ENABLE_SERVER_DEPLOY == 'true' }}
+      deploy: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy && vars.ENABLE_SERVER_DEPLOY == 'true' }}
       deploy-branch: main
       package-mode: runtime
+      asset-name: ${{ inputs.assetName || vars.CFX_ASSET_NAME || 'Tickwatch' }}
+      runners: ${{ vars.CFX_BUILD_RUNNERS || '["ubuntu-24.04"]' }}
+      deploy-runners: ${{ vars.CFX_DEPLOY_RUNNERS || '["self-hosted","Linux","X64","cfx-private"]' }}
+      snapshot-deploy: true
+      prune-oldest-version: false
+    secrets:
+      FORUM_COOKIE: ${{ secrets.FORUM_COOKIE }}
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      SSH_KEY: ${{ secrets.SSH_KEY }}
+      SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
+concurrency:
+  group: Tickwatch-production
+  cancel-in-progress: false

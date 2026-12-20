@@ -1,0 +1,101 @@
+name: Deploy verified CFX artifact
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: Tickwatch-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: vars.ENABLE_SERVER_DEPLOY == 'true' && github.ref_name == 'main'
+    runs-on: ${{ fromJSON(vars.CFX_DEPLOY_RUNNERS || '["self-hosted","Linux","X64","cfx-private"]') }}
+    timeout-minutes: 15
+    steps:
+    - name: Verify source release CI
+      id: source
+      shell: bash
+      env:
+        SOURCE_RUN: ${{ inputs.source-run-id }}
+        SOURCE_ATTEMPT: ${{ inputs.source-run-attempt }}
+        RELEASE_BRANCH: main
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        python3 <<'PY'
+        import json, os, urllib.request
+        run, attempt = os.environ['SOURCE_RUN'], os.environ['SOURCE_ATTEMPT']
+        assert run.isdigit() and attempt.isdigit()
+        url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}/attempts/{attempt}"
+        request = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            source = json.load(response)
+        assert source['status'] == 'completed' and source['conclusion'] == 'success'
+        assert source['head_branch'] == os.environ['RELEASE_BRANCH']
+        assert source['event'] in ('push', 'workflow_dispatch')
+        assert source['path'].split('@')[0] == '.github/workflows/release.yml'
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            output.write('sha=' + source['head_sha'] + '\n')
+        print('Source release and mandatory CI: verified successful')
+        PY
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ inputs.source-run-id }}
+        name: cfx-processed-${{ inputs.source-run-id }}-${{ inputs.source-run-attempt }}
+        path: cfx-processed
+    - name: Verify processed archive provenance
+      id: archive
+      shell: bash
+      env:
+        RESOURCE: Tickwatch
+        SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        SOURCE_RUN: ${{ inputs.source-run-id }}
+        SOURCE_ATTEMPT: ${{ inputs.source-run-attempt }}
+      run: |
+        python3 <<'PY'
+        import hashlib, json, os
+        from pathlib import Path
+        provenance = json.loads(Path('cfx-processed/provenance.json').read_text())
+        digest = hashlib.sha256(Path('cfx-processed/resource.zip').read_bytes()).hexdigest()
+        assert digest == provenance['PROCESSED_SHA256']
+        assert provenance['RESOURCE'] == os.environ['RESOURCE']
+        assert provenance['GITHUB_SHA'] == os.environ['SOURCE_SHA']
+        assert provenance['GITHUB_RUN_ID'] == os.environ['SOURCE_RUN']
+        assert provenance['GITHUB_RUN_ATTEMPT'] == os.environ['SOURCE_ATTEMPT']
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            output.write('sha256=' + digest + '\n')
+        print('Exact processed artifact checksum and source identity: verified')
+        PY
+    - uses: gulyassimone/cfx-portal-upload/snapshot@0b2cef0ed3fcce1d7d2600cd9ebdcd23941c415e
+      id: publish
+      with:
+        host: ${{ secrets.SERVER_HOST }}
+        user: ${{ secrets.SERVER_USER }}
+        ssh-key: ${{ secrets.SSH_KEY }}
+        host-fingerprint: ${{ secrets.SSH_HOST_FINGERPRINT }}
+        resource: Tickwatch
+        operation: publish
+        zip-path: cfx-processed/resource.zip
+        sha256: ${{ steps.archive.outputs.sha256 }}
+    - name: Record deployment
+      shell: bash
+      env:
+        DEPLOYMENT: ${{ steps.publish.outputs.deployment }}
+        SHA256: ${{ steps.archive.outputs.sha256 }}
+      run: |
+        printf 'Deployment: %s\n\nProcessed SHA-256: %s\n\nStatus: files_deployed_pending_restart\n' "$DEPLOYMENT" "$SHA256" >> "$GITHUB_STEP_SUMMARY"
+    - name: Clean local artifact
+      if: always()
+      shell: bash
+      run: rm -rf -- cfx-processed
+'on':
+  workflow_dispatch:
+    inputs:
+      source-run-id:
+        description: Successful release run containing the processed CFX archive
+        type: string
+        required: true
+      source-run-attempt:
+        description: Source release run attempt
+        type: string
+        required: true
+        default: '1'
