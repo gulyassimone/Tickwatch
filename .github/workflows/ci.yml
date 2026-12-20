@@ -10,5 +10,5 @@ jobs:
     uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-ci.yml@470df776001d0de2ea36200d0cb9a3a9d6497d46
     with:
       resource-name: Tickwatch
-      runners: '["self-hosted","Linux","X64"]'
+      runners: ${{ vars.CFX_CI_RUNNERS }}
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

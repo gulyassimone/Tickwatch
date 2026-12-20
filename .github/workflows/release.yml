@@ -28,8 +28,8 @@ jobs:
       deploy-branch: main
       package-mode: runtime
       asset-name: ${{ inputs.assetName || vars.CFX_ASSET_NAME || 'Tickwatch' }}
-      runners: '["self-hosted","Linux","X64"]'
-      deploy-runners: '["self-hosted","Linux","X64"]'
+      runners: ${{ vars.CFX_BUILD_RUNNERS }}
+      deploy-runners: ${{ vars.CFX_DEPLOY_RUNNERS }}
       snapshot-deploy: true
       prune-oldest-version: false
     secrets:

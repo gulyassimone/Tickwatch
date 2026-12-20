@@ -8,10 +8,7 @@ concurrency:
 jobs:
   deploy:
     if: vars.ENABLE_SERVER_DEPLOY == 'true' && github.ref_name == 'main'
-    runs-on:
-    - self-hosted
-    - Linux
-    - X64
+    runs-on: ${{ fromJSON(vars.CFX_DEPLOY_RUNNERS) }}
     timeout-minutes: 15
     steps:
     - name: Verify source release CI
