@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-ci.yml@470df776001d0de2ea36200d0cb9a3a9d6497d46
+    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-ci.yml@05491ec25929f2fe0a956e5f1e76153bc9da6516
     with:
       resource-name: Tickwatch
       runners: ${{ vars.CFX_CI_RUNNERS }}
