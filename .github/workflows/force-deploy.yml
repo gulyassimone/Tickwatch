@@ -1,0 +1,47 @@
+name: Kényszerített telepítés
+'on':
+  workflow_dispatch:
+    inputs:
+      confirm:
+        type: boolean
+        required: true
+        default: false
+        description: Biztosan telepítem a game-01-re a kiválasztott alapágat sikeres CI nélkül?
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-ci.yml@aac9209f1e9f61321151bb3ebebb9bfb6b261642
+    with:
+      resource-name: Tickwatch
+      runners: ${{ vars.CFX_CI_RUNNERS }}
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm && github.run_attempt == '1' && github.ref == 'refs/heads/main' && vars.ENABLE_SERVER_DEPLOY
+      == 'true' && vars.ENABLE_CFX_DEPLOY == 'true'
+    name: Syntax / CfxLua (tests skipped)
+  release:
+    name: Release
+    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-release.yml@a21b36d93cd7efed816ef24cf7ac0b80e61f6fe8
+    needs:
+    - build
+    with:
+      resource-name: Tickwatch
+      deploy-enabled: ${{ vars.ENABLE_CFX_DEPLOY == 'true' }}
+      deploy: true
+      deploy-branch: main
+      package-mode: runtime
+      asset-name: ${{ vars.CFX_ASSET_NAME || 'Tickwatch' }}
+      runners: ${{ vars.CFX_BUILD_RUNNERS }}
+      deploy-runners: ${{ vars.CFX_DEPLOY_RUNNERS }}
+      snapshot-deploy: true
+      prune-oldest-version: false
+    secrets:
+      FORUM_COOKIE: ${{ secrets.FORUM_COOKIE }}
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      SSH_KEY: ${{ secrets.SSH_KEY }}
+      SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
+    if: success() && needs.build.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.confirm && github.run_attempt == '1'
+      && github.ref == 'refs/heads/main' && vars.ENABLE_SERVER_DEPLOY == 'true' && vars.ENABLE_CFX_DEPLOY == 'true'
+concurrency:
+  group: Tickwatch-production
+  cancel-in-progress: false

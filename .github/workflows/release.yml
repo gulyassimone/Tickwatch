@@ -13,23 +13,17 @@ name: Tickwatch release
         description: Publish the verified processed archive through the restricted game host publisher
         type: boolean
         default: false
-      skip-tests:
-        description: Skip test and quality suites for this manual release; still build and package
-        type: boolean
-        default: false
 permissions:
   contents: read
 jobs:
   checks:
-    name: "Checks"
+    name: Checks
     uses: ./.github/workflows/ci.yml
-    if: '!(github.event_name == ''workflow_dispatch'' && inputs.skip-tests)'
   release:
-    name: "Release"
+    name: Release
     uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-release.yml@a21b36d93cd7efed816ef24cf7ac0b80e61f6fe8
     needs:
     - checks
-    - build-without-tests
     with:
       resource-name: Tickwatch
       deploy-enabled: ${{ vars.ENABLE_CFX_DEPLOY == 'true' }}
@@ -47,18 +41,7 @@ jobs:
       SERVER_USER: ${{ secrets.SERVER_USER }}
       SSH_KEY: ${{ secrets.SSH_KEY }}
       SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
-    if: '!cancelled() && ((!(github.event_name == ''workflow_dispatch'' && inputs.skip-tests) && needs.checks.result == ''success''
-      && needs.build-without-tests.result == ''skipped'') || ((github.event_name == ''workflow_dispatch'' && inputs.skip-tests)
-      && needs.checks.result == ''skipped'' && needs.build-without-tests.result == ''success''))'
-  build-without-tests:
-    uses: gulyassimone/cfx-portal-upload/.github/workflows/resource-ci.yml@aac9209f1e9f61321151bb3ebebb9bfb6b261642
-    with:
-      resource-name: Tickwatch
-      runners: ${{ vars.CFX_CI_RUNNERS }}
-    if: github.event_name == 'workflow_dispatch' && inputs.skip-tests
-    name: "Syntax / CfxLua (tests skipped)"
+    if: success() && needs.checks.result == 'success' && github.ref == 'refs/heads/main'
 concurrency:
   group: Tickwatch-production
   cancel-in-progress: false
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.skip-tests && 'Release (tests skipped)' || format('Release
-  {0}', github.ref_name) }}

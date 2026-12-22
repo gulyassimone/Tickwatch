@@ -33,9 +33,11 @@ jobs:
         assert source['head_branch'] == os.environ['RELEASE_BRANCH']
         assert source['event'] in ('push', 'workflow_dispatch')
         assert source['path'].split('@')[0] == '.github/workflows/release.yml'
+        if source['head_sha'] != os.environ['GITHUB_SHA']:
+            raise SystemExit('Only a successful normal release of this commit can be deployed')
         with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
             output.write('sha=' + source['head_sha'] + '\n')
-        print('Source release: verified successful; inspect the source run for test mode')
+        print('Source release: verified successful; same commit and normal workflow')
         PY
     - uses: actions/download-artifact@v4
       with:
