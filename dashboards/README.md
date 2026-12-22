@@ -33,7 +33,7 @@ when you add the export calls.
 tickwatch measures scheduler delay for one thread as a proxy for server load. It reports
 *when* the server stalled and *how badly* — never *which resource did it*, because no
 interface on this platform exposes per-resource tick time
-([notes](../docs/platform-notes.md#tick-timing-and-resource-attribution)).
+([notes](../docs/plan/platform-notes-02.md#tick-timing-and-resource-attribution)).
 
 So there is no leaderboard panel, and there never will be. The layout compensates: one shared
 time axis, with load and consequence stacked under the deadline line, so the reader's eye does
