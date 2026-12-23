@@ -44,7 +44,7 @@ startup gate is not a guarantee that your token is private.
 - [docs/design.md](../design.md) — what each part does and why it's shaped that way
 - [docs/platform-notes.md](../platform-notes.md) — measured FXServer behaviour the design
   depends on, most of it undocumented upstream
-- [tools/probe/](../../tools/probe) — the resource that produced those measurements
+- [diagnostics/probe/](https://github.com/gulyassimone/fivem-resource-ci/tree/main/diagnostics/probe) — the resource that produced those measurements
 - [dashboards/demo/](../../dashboards/demo) — the synthetic dataset behind the screenshot
 
 ## License

@@ -8,7 +8,7 @@ measured, how, and what changed in the exporter as a result. Findings are build-
 the build they were taken against is recorded below.
 
 **Every table here can be re-run.** The measurement apparatus is checked in at
-[`tools/probe`](../../tools/probe), along with which probe reproduces which section and the
+[`tools/probe`](https://github.com/gulyassimone/fivem-resource-ci/tree/main/diagnostics/probe), along with which probe reproduces which section and the
 caveats that apply to reading its output — chief among them that figures from two different
 server sessions are not comparable, which is a larger effect than most of what is measured
 below.

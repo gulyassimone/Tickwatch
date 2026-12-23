@@ -4,7 +4,7 @@ What tickwatch is, how it is built, and why each part is shaped the way it is.
 
 Every constraint below is a measured property of the runtime rather than a preference. The
 measurements are in [`platform-notes.md`](../platform-notes.md) and can be re-run from
-[`tools/probe`](../../tools/probe); this document states what follows from them.
+[`tools/probe`](https://github.com/gulyassimone/fivem-resource-ci/tree/main/diagnostics/probe); this document states what follows from them.
 
 ---
 
