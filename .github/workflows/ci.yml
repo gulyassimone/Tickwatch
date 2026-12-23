@@ -1,5 +1,7 @@
 name: Tickwatch CI
 'on':
+  push:
+    branches: [main]
   pull_request: null
   workflow_dispatch: null
   workflow_call: null
